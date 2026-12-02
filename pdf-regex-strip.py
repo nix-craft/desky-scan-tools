@@ -21,6 +21,9 @@ List mode also searches: Info dict, XMP, outline, annotations (contents,
 title, subject, link URIs), form fields, page labels, embedded files,
 and with --deep every decompressed stream / string object.
 Never overwrites IN unless --in-place; never deletes files.
+SYNC NOTE: page_lines, union, find_page_hits and the strip step are also kept
+in kroppy as krop/regexstrip.py. Any change to the matching or redaction
+logic here MUST also be made there, and the other way round.
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 import pymupdf

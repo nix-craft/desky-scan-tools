@@ -16,6 +16,8 @@ reported.  Shading paints (sh) and images are left unchanged and counted.
 Usage: pdf-to-black.py SOURCE.pdf OUTPUT.pdf [--keep-white]
                          [--no-keep-white] [--white-threshold T]
                          [--no-type3] [-q]
+SYNC NOTE: the logic above main() is also kept in kroppy as krop/toblack.py.
+Any change here MUST also be made there, and the other way round.
 """
 import argparse, os, sys, zlib
 import pikepdf
@@ -243,7 +245,9 @@ def _write_stream(obj, data):
 def _page_contents_write(pdf, page, data):
     c = page.get("/Contents")
     if c is None or isinstance(c, pikepdf.Array):
-        page.Contents = pdf.make_stream(zlib.compress(data), filter=N.FlateDecode)
+        stream = pdf.make_stream(b"")
+        stream.write(zlib.compress(data), filter=N.FlateDecode)
+        page.Contents = stream
     else:
         _write_stream(c, data)
 
