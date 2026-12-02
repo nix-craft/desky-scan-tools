@@ -30,6 +30,13 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 
+# This script is the source of truth for fill() / _edge_top() / straighten() /
+# process(). A port lives in kroppy as krop/cleanup.py. Any change or
+# improvement here MUST also be applied to krop/cleanup.py (and vice versa),
+# and kroppy's tests/test_cleanup_parity.py must be kept passing. The port
+# was taken from commit 7ff95a3.
+
+# Ported to kroppy krop/cleanup.py (function fill, from commit 7ff95a3). Any change here MUST also be applied there, and vice versa.
 def fill(black, max_hole, surround, density, window):
     white = ~black
     lab, n = ndi.label(white)                      # 4-connectivity
@@ -52,6 +59,7 @@ def fill(black, max_hole, surround, density, window):
     return out, int(area[ok].sum())
 
 
+# Ported to kroppy krop/cleanup.py (function _edge_top, from commit 7ff95a3). Any change here MUST also be applied there, and vice versa.
 def _edge_top(b, L, max_notch, bumps):
     """Straighten 'top' edges (black below, white above) of array b.
     Row y is an edge line at x if, over a window of L px along the row:
@@ -97,6 +105,7 @@ def _edge_top(b, L, max_notch, bumps):
         rem = b & ~lft & ~rgt & ~out & bi & (m <= 0.3) & (mi >= 0.5) & (mo <= 0.1)
     return add, rem
 
+# Ported to kroppy krop/cleanup.py (function straighten, from commit 7ff95a3). Any change here MUST also be applied there, and vice versa.
 def straighten(black, L, max_notch, bumps=True):
     add = np.zeros_like(black); rem = np.zeros_like(black)
     for k in range(4):                     # top, left, bottom, right edges
@@ -106,6 +115,7 @@ def straighten(black, L, max_notch, bumps=True):
     rem &= ~add
     return (black | add) & ~rem, int(add.sum()), int(rem.sum())
 
+# Ported to kroppy krop/cleanup.py (function process, from commit 7ff95a3). Any change here MUST also be applied there, and vice versa.
 def process(img, a, dpi):
     s = (dpi / 600.0)
     mh = max(1, round(a.max_hole * s * s)); win = max(3, round(a.window * s) | 1)
